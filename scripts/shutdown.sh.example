@@ -1,0 +1,32 @@
+#!/bin/sh
+# Adaptation of tested shutdown logic. --check is non-destructive.
+DIR='/mnt/<POOL>/<PRIVATE_DATASET>/control'
+UPS='us3000ups@127.0.0.1'
+TAG=ugreen-ups-shutdown
+case "$DIR" in *'<'*|*'>'*) echo "Fill in DIR first" >&2; exit 1;; esac
+case "${1:-}" in
+  --check)
+    test -s "$DIR/password" || exit 1
+    upsc "$UPS" ups.status || exit 1
+    upsc "$UPS" ups.delay.shutdown || exit 1
+    upsc "$UPS" ups.delay.start || exit 1
+    upscmd -l "$UPS" | grep shutdown.return
+    exit $?
+    ;;
+  --shutdown) ;;
+  *) exit 1 ;;
+esac
+logger -t "$TAG" "UPS shutdown sequence started"
+STATUS=$(timeout 5 upsc "$UPS" ups.status 2>/dev/null)
+case " $STATUS " in
+  *" OL "*) logger -t "$TAG" "Mains present - no UPS power cut" ;;
+  *" OB "*)
+    if test -s "$DIR/password" && timeout 15 upscmd -w -t 10 -u ups-shutdown -p "$(cat "$DIR/password")" "$UPS" shutdown.return; then
+      logger -t "$TAG" "UPS shutdown.return accepted"
+    else
+      logger -t "$TAG" "UPS command failed or timed out"
+    fi
+    ;;
+  *) logger -t "$TAG" "Unknown UPS status - no UPS power cut" ;;
+esac
+exec /usr/sbin/shutdown -P now
