@@ -35,7 +35,7 @@ J'ai retenu une temporisation de 30 minutes de fonctionnement continu sur batter
 
 ## À lire avant installation
 
-Il s'agit d'une solution communautaire indépendante. Les réglages du pilote et les observations proviennent de mon installation. Le modèle Compose et le script de réarmement ne sont pas des copies exactes du déploiement d'origine : ils nécessitent adaptation et recette. Les délais électriques exacts, l'origine du redémarrage et les coupures successives restent à vérifier. Aucune adresse de réseau personnel ni aucun secret réel n'est publié.
+Il s'agit d'une solution communautaire indépendante. Les réglages du pilote et les observations proviennent de mon installation. Les trois scripts reprennent les fichiers originaux testés, avec des chemins anonymisés et une protection supplémentaire contre les champs non renseignés. Le modèle Compose reste à vérifier et à adapter. Les délais électriques exacts, l'origine du redémarrage et les coupures successives restent à vérifier. Aucune adresse de réseau personnel ni aucun secret réel n'est publié.
 
 ## Remerciements
 
