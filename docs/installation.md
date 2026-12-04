@@ -26,7 +26,13 @@ Create a private dataset using the TrueNAS UI, then two directories called nut a
 
 Download the examples from [config](../config/). Remove the .example suffix when deploying them. The ups.conf driver settings are those tested. The Compose file is an illustrative template, not the original app export.
 
-Choose a trusted, pinned container image that actually includes NUT 2.8.5 and the Arduino HID subdriver and runs both usbhid-ups and upsd. Consult the image documentation for startup, USB permissions, and configuration mount requirements. Do not assume every NUT image accepts the same layout.
+The image actually used in the tests was confirmed with docker inspect:
+
+```text
+ghcr.io/j-u-n-o/nut-upsd@sha256:1585dffde704770400fa8237d3ed0bc2630d9483653e18fb000c6ab1d55b495d
+```
+
+This digest pins the image content. USB is passed directly to the container with rw permissions; substitute your own bus and device numbers. The remainder of the Compose template still needs comparison with the actual deployment. Consult the image documentation for startup, USB permissions, and configuration mount requirements. Do not assume every NUT image accepts the same layout.
 
 Replace all placeholders in compose.yaml and upsd.users. Use two different strong random passwords. Keep upsd.users readable only by the necessary service account. If the image cannot use a read-only configuration mount, review its requirements before changing permissions. Avoid privileged mode when a restricted USB mapping works.
 
