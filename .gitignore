@@ -1,0 +1,11 @@
+# Private deployment files
+.env
+.env.*
+**/password
+**/upsd.users
+**/upsmon.conf
+**/rtc-pending
+**/*.log
+**/*.bak
+**/*.backup
+**/compose.yaml
