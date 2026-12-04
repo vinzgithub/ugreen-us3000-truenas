@@ -1,32 +1,48 @@
 #!/bin/sh
-# Adaptation of tested shutdown logic. --check is non-destructive.
+
+# Replace both placeholders before use / Remplacer les deux champs avant utilisation.
 DIR='/mnt/<POOL>/<PRIVATE_DATASET>/control'
-UPS='us3000ups@127.0.0.1'
+UPS=us3000ups@127.0.0.1
 TAG=ugreen-ups-shutdown
-case "$DIR" in *'<'*|*'>'*) echo "Fill in DIR first" >&2; exit 1;; esac
-case "${1:-}" in
-  --check)
+
+case "$DIR" in *'<'*|*'>'*) echo "Fill in DIR first / Renseigner DIR" >&2; exit 1;; esac
+
+# Read-only check / Verification sans aucune action electrique
+if [ "${1:-}" = "--check" ]; then
     test -s "$DIR/password" || exit 1
-    upsc "$UPS" ups.status || exit 1
-    upsc "$UPS" ups.delay.shutdown || exit 1
-    upsc "$UPS" ups.delay.start || exit 1
-    upscmd -l "$UPS" | grep shutdown.return
+    /usr/bin/upsc "$UPS" ups.status
+    /usr/bin/upsc "$UPS" ups.delay.shutdown
+    /usr/bin/upsc "$UPS" ups.delay.start
+    /usr/bin/upscmd -l "$UPS" | grep shutdown.return
     exit $?
-    ;;
-  --shutdown) ;;
-  *) exit 1 ;;
-esac
-logger -t "$TAG" "UPS shutdown sequence started"
-STATUS=$(timeout 5 upsc "$UPS" ups.status 2>/dev/null)
+fi
+
+# Explicit action required / Protection contre une execution manuelle accidentelle
+[ "${1:-}" = "--shutdown" ] || exit 1
+
+/usr/bin/logger -t "$TAG" "UPS shutdown sequence started"
+
+STATUS=$(/usr/bin/timeout 5 /usr/bin/upsc "$UPS" ups.status 2>/dev/null)
+
 case " $STATUS " in
-  *" OL "*) logger -t "$TAG" "Mains present - no UPS power cut" ;;
-  *" OB "*)
-    if test -s "$DIR/password" && timeout 15 upscmd -w -t 10 -u ups-shutdown -p "$(cat "$DIR/password")" "$UPS" shutdown.return; then
-      logger -t "$TAG" "UPS shutdown.return accepted"
-    else
-      logger -t "$TAG" "UPS command failed or timed out"
-    fi
-    ;;
-  *) logger -t "$TAG" "Unknown UPS status - no UPS power cut" ;;
+    *" OL "*)
+        /usr/bin/logger -t "$TAG" "Mains present - no UPS power cut"
+        ;;
+    *" OB "*)
+        if /usr/bin/timeout 15 /usr/bin/upscmd \
+            -w -t 10 \
+            -u ups-shutdown \
+            -p "$(cat "$DIR/password")" \
+            "$UPS" shutdown.return
+        then
+            /usr/bin/logger -t "$TAG" "UPS shutdown.return accepted"
+        else
+            /usr/bin/logger -t "$TAG" "UPS command failed or timed out"
+        fi
+        ;;
+    *)
+        /usr/bin/logger -t "$TAG" "Unknown UPS status - no UPS power cut"
+        ;;
 esac
+
 exec /usr/sbin/shutdown -P now
