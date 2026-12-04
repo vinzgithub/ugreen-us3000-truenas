@@ -1,13 +1,13 @@
 # Illustrative template, NOT the exact tested deployment.
-# Choose an image that runs both the driver and upsd with NUT 2.8.5.
+# Image digest and USB rw permissions verified on the tested NAS.
 # Check image-specific startup, user permissions and USB mapping.
 services:
   nut:
-    image: "<NUT_IMAGE>:<PINNED_TAG>"
+    image: "ghcr.io/j-u-n-o/nut-upsd@sha256:1585dffde704770400fa8237d3ed0bc2630d9483653e18fb000c6ab1d55b495d"
     restart: unless-stopped
     ports:
       - "127.0.0.1:3493:3493"
     devices:
-      - "/dev/bus/usb/<BUS>/<DEVICE>:/dev/bus/usb/<BUS>/<DEVICE>"
+      - "/dev/bus/usb/<BUS>/<DEVICE>:/dev/bus/usb/<BUS>/<DEVICE>:rw"
     volumes:
       - "/mnt/<POOL>/<PRIVATE_DATASET>/nut:/etc/nut:ro"
