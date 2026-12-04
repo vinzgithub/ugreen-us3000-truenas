@@ -1,21 +1,33 @@
 #!/bin/sh
-# Reconstructed example, NOT the original tested recovery script.
-# Optional periodic root job; validate before enabling the RTC wrapper.
+
+# Replace both placeholders before use / Remplacer les deux champs avant utilisation.
 DIR='/mnt/<POOL>/<PRIVATE_DATASET>/control'
-UPS='us3000ups@127.0.0.1'
 MARKER="$DIR/rtc-pending"
-case "$DIR" in *'<'*|*'>'*) exit 1;; esac
+UPS=us3000ups@127.0.0.1
+TAG=ugreen-ups-rtc
+
+case "$DIR" in *'<'*|*'>'*) echo "Fill in DIR first / Renseigner DIR" >&2; exit 1;; esac
+
 exec 9>/run/lock/ugreen-ups-rtc.lock
-flock -n 9 || exit 0
+/usr/bin/flock -n 9 || exit 0
+
 [ -f "$MARKER" ] || exit 0
-# Do not cancel an alarm in the boot that scheduled it.
-[ "$(cat "$MARKER")" != "$(cat /proc/sys/kernel/random/boot_id)" ] || exit 0
-STATUS=$(timeout 5 upsc "$UPS" ups.status 2>/dev/null) || exit 1
-case " $STATUS " in *" OB "*) exit 0;; esac
+
+CURRENT_BOOT=$(cat /proc/sys/kernel/random/boot_id)
+PREVIOUS_BOOT=$(cat "$MARKER") || exit 1
+
+[ "$CURRENT_BOOT" != "$PREVIOUS_BOOT" ] || exit 0
+
+STATUS=$(/usr/bin/timeout 5 /usr/bin/upsc "$UPS" ups.status 2>/dev/null) || exit 0
+
 case " $STATUS " in
-  *" OL "*)
-    rtcwake -m disable || exit 1
-    rm -f "$MARKER"
-    logger -t ugreen-ups-rtc "Mains restored - RTC protection rearmed"
-    ;;
+    *" OB "*)
+        exit 0
+        ;;
+    *" OL "*)
+        if /usr/sbin/rtcwake -m disable; then
+            rm -f "$MARKER" || exit 1
+            /usr/bin/logger -t "$TAG" "Mains restored - RTC protection rearmed"
+        fi
+        ;;
 esac
