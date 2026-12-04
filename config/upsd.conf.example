@@ -1,0 +1,2 @@
+# Inside the container only. Publish the host port on loopback.
+LISTEN 0.0.0.0 3493
