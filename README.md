@@ -35,7 +35,7 @@ My policy is a 30-minute continuous battery timer or earlier shutdown when repor
 
 ## Read before installing
 
-This is an independent community workaround. The driver settings and observed behavior are documented from my actual setup. The Compose deployment and recovery script examples are not exact copies of the original deployment and require adaptation and testing. The exact electrical delays, restart source and repeated outages remain to be verified. No personal network details or real credentials are included.
+This is an independent community workaround. The driver settings and observed behavior are documented from my actual setup. The three scripts are based on the original tested files, with anonymized paths and an added placeholder guard. The Compose deployment still requires verification and adaptation. The exact electrical delays, restart source and repeated outages remain to be verified. No personal network details or real credentials are included.
 
 ## Thanks
 
