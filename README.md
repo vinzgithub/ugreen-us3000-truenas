@@ -35,12 +35,13 @@ My policy is a 30-minute continuous battery timer or earlier shutdown when repor
 
 ## Read before installing
 
-This is an independent community workaround. The driver settings and observed behavior are documented from my actual setup. The three scripts are based on the original tested files, with anonymized paths and an added placeholder guard. The Compose deployment still requires verification and adaptation. The exact electrical delays, restart source and repeated outages remain to be verified. No personal network details or real credentials are included.
+This is an independent community workaround. The driver settings and observed behavior are documented from my actual setup. The three scripts are based on the original tested files, with anonymized paths and an added placeholder guard. The Compose template reflects inspected container settings, including the pinned image and restricted USB access; environment settings were not audited, and deployment on a fresh NAS has not been tested. The exact electrical delays, restart source and repeated outages remain to be verified. No personal network details or real credentials are included.
 
 ## Thanks
 
 Thanks to UGREEN support, the Network UPS Tools developers and the TrueNAS community.
 
+- [J-u-n-o/nut-upsd — container image project](https://github.com/J-u-n-o/nut-upsd)
 - [Network UPS Tools](https://networkupstools.org/)
 - [TrueNAS documentation](https://www.truenas.com/docs/)
 
