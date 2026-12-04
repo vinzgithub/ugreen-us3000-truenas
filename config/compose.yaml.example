@@ -1,9 +1,12 @@
-# Illustrative template, NOT the exact tested deployment.
-# Image digest and USB rw permissions verified on the tested NAS.
-# Check image-specific startup, user permissions and USB mapping.
+# Template based on inspected settings of the tested container.
+# Replace POOL, PRIVATE_DATASET, BUS and DEVICE before deployment.
+# Image-specific environment settings were not audited; validate on your NAS.
+# Keep the USB mapping current after reboots.
 services:
   nut:
     image: "ghcr.io/j-u-n-o/nut-upsd@sha256:1585dffde704770400fa8237d3ed0bc2630d9483653e18fb000c6ab1d55b495d"
+    entrypoint: ["docker-entrypoint.sh"]
+    privileged: false
     restart: unless-stopped
     ports:
       - "127.0.0.1:3493:3493"
