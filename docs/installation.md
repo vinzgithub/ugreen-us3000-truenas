@@ -20,11 +20,11 @@ lsusb
 
 Look for vendor/product ID 2b89:ffff. If absent, check the cable and USB port first. Note the bus/device number; it can change after a reboot.
 
-Create a private dataset using the TrueNAS UI, then two directories called nut and control under it. The paths in this guide are examples: replace <POOL> and <PRIVATE_DATASET> with your own values before executing anything. Never share these directories over SMB/NFS. Keep the control directory root-owned and mode 700; its scripts mode 700 and its password file mode 600.
+Create a private dataset using the TrueNAS UI, then two directories called nut and control under it. The paths in this guide are examples: replace `<POOL>` and `<PRIVATE_DATASET>` with your own values before executing anything. Never share these directories over SMB/NFS. Keep the control directory root-owned and mode 700; its scripts mode 700 and its password file mode 600.
 
 ## 3. Prepare the NUT container
 
-Download the examples from [config](../config/). Remove the .example suffix when deploying them. The ups.conf driver settings are those tested. The Compose file is an illustrative template, not the original app export.
+Download the examples from [config](../config/). Remove the .example suffix when deploying them. The ups.conf driver settings are those tested. The Compose file reproduces the inspected container settings with anonymized paths; it is not a full app export.
 
 The image actually used in the tests was confirmed with docker inspect:
 
@@ -32,11 +32,11 @@ The image actually used in the tests was confirmed with docker inspect:
 ghcr.io/j-u-n-o/nut-upsd@sha256:1585dffde704770400fa8237d3ed0bc2630d9483653e18fb000c6ab1d55b495d
 ```
 
-This digest pins the image content. USB is passed directly to the container with rw permissions; substitute your own bus and device numbers. The remainder of the Compose template still needs comparison with the actual deployment. Consult the image documentation for startup, USB permissions, and configuration mount requirements. Do not assume every NUT image accepts the same layout.
+This digest pins the image content. USB is passed directly to the container with rw permissions; substitute your own bus and device numbers. The inspected container uses `docker-entrypoint.sh`, no additional command or explicit user override, a standard app network, `unless-stopped`, no privileged mode, a loopback-only port and a read-only `/etc/nut` mount. Image environment variables were not audited; consult the [image project](https://github.com/J-u-n-o/nut-upsd) and validate the template on your installation.
 
 Replace all placeholders in compose.yaml and upsd.users. Use two different strong random passwords. Keep upsd.users readable only by the necessary service account. If the image cannot use a read-only configuration mount, review its requirements before changing permissions. Avoid privileged mode when a restricted USB mapping works.
 
-In the TrueNAS Apps interface, use the custom app/YAML deployment facility if available for your release. Adapt the example to the chosen image. Do not install packages directly into the TrueNAS appliance OS. Disable any competing USB NUT driver before starting the container; maintain power protection while changing the configuration.
+In Apps > Discover Apps, open the three-dot menu and select **Install via YAML**. Give the app a name (for example `nut-us3000`), paste the adapted Compose example, review and install. See the [TrueNAS custom app documentation](https://www.truenas.com/docs/scale/25.10/scaleuireference/apps/installcustomappscreens/). Do not install packages directly into the TrueNAS appliance OS. Disable any competing USB NUT driver before starting the container; maintain power protection while changing the configuration.
 
 Publish TCP 3493 only on 127.0.0.1. The wildcard LISTEN in the container is not a request to expose the service on your LAN. Verify on the host:
 
@@ -83,13 +83,34 @@ OL means mains online; OB means on battery; LB means low battery. My UPS reporte
 
 Read [scripts](../scripts/) before installing anything. The examples are adaptations, not a one-click installer. Copy shutdown.sh.example to your private control directory as shutdown.sh, replace DIR, check executable paths, and create the password file securely with the dedicated shutdown account password. Do not put that password in shell history or Git. The account is restricted to shutdown.return.
 
-Check syntax with sh -n and run shutdown.sh --check as root. This checks status, delays and advertised command support; it does not prove that the power-off command works. The command --shutdown IS destructive: it can turn off the NAS and UPS output.
+For a concrete example, first adapt the following shell variable (the path is illustrative):
+
+```sh
+CONTROL='/mnt/<POOL>/<PRIVATE_DATASET>/control'
+# Replace placeholders before running the following commands.
+# Copy the downloaded .example files into CONTROL without the suffix first.
+chown root:root "$CONTROL" "$CONTROL"/*.sh
+chmod 700 "$CONTROL" "$CONTROL"/*.sh
+# Create the password file with a private editor; do not paste it in a command.
+chown root:root "$CONTROL/password"
+chmod 600 "$CONTROL/password"
+sh -n "$CONTROL/shutdown.sh"
+"$CONTROL/shutdown.sh" --check
+```
+
+Run the checks as root. This checks status, delays and advertised command support; it does not prove that the power-off command works. The command --shutdown IS destructive: it can turn off the NAS and UPS output.
 
 The tested shutdown hook requests shutdown.return only when OB is present and OL absent, then powers off the NAS even if the request fails. With mains present it skips the UPS output cut. The 180-second offdelay must exceed the actual time needed to stop the NAS safely. Do not enable this hook until that is established. An accepted command does not prove the physical output was cut.
 
 Use the supported TrueNAS UPS configuration to set the shutdown command to your absolute path followed by --shutdown. If your version does not expose that setting, consult its API documentation instead of editing generated NUT files. Check the BIOS power-loss setting (Power On on my NAS).
 
-The optional RTC wrapper schedules a wake-up after 600 seconds, with a marker intended to prevent repeated wake-ups. The recovery script is based on the original tested file, with anonymized paths and an additional placeholder guard. Test RTC behavior separately, including mains return and boot while on battery. Only enable the wrapper once a periodic root recovery job has been configured through the supported TrueNAS task UI and verified. Do not use the example on a production NAS without testing; disabling an RTC alarm can interfere with other scheduled wake-ups.
+The optional RTC wrapper schedules a wake-up after 600 seconds, with a marker intended to prevent repeated wake-ups. The recovery script is based on the original tested file, with anonymized paths and an additional placeholder guard. Test RTC behavior separately, including mains return and boot while on battery. To reproduce the RTC configuration, copy all three scripts without the `.example` suffix, adapt `DIR` in each, and apply the permissions above. In **System > Advanced Settings > Cron Jobs > Add**, set the command to `/mnt/<POOL>/<PRIVATE_DATASET>/control/rtc-recovery.sh` (replace placeholders), user `root`, custom schedule `* * * * *` (every minute), and Enabled. Save. See [Managing Cron Jobs](https://www.truenas.com/docs/scale/25.10/scaletutorials/systemsettings/advanced/managecronjobsscale/). Verify the job exists using the read-only command below:
+
+```sh
+midclt call cronjob.query | jq '.[] | select(.command | contains("rtc-recovery.sh")) | {user, schedule, enabled}'
+```
+
+Expected: root, five `*` schedule fields, enabled true. After checking `shutdown-rtc.sh --check`, set the UPS shutdown command to the absolute path of `shutdown-rtc.sh` followed by `--shutdown`, instead of `shutdown.sh --shutdown`. The setting is documented in the [UPS service reference](https://www.truenas.com/docs/scale/25.10/scaleuireference/systemsettings/services/upsservicesscreenscale/). The recovery job only removes the marker after a different boot with mains online; it does not wake the machine itself. Do not use the example on a production NAS without testing; disabling an RTC alarm can interfere with other scheduled wake-ups.
 
 ## 7. Validate one step at a time
 
