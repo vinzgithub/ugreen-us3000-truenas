@@ -26,7 +26,13 @@ Créez un dataset privé depuis l'interface TrueNAS, puis deux répertoires nut 
 
 Récupérez les exemples dans [config](../config/). Retirez le suffixe .example lors du déploiement. Les réglages du pilote ups.conf ont été testés. Le fichier Compose est un modèle indicatif, pas l'export exact de mon application.
 
-Choisissez une image de confiance, avec une version épinglée, qui inclut réellement NUT 2.8.5 et le sous-pilote HID Arduino et lance le pilote ainsi que le serveur upsd. Consultez sa documentation pour le démarrage, les permissions USB et le montage de configuration. Toutes les images ne fonctionnent pas de la même façon.
+L'image réellement utilisée lors des essais a été confirmée par docker inspect :
+
+```text
+ghcr.io/j-u-n-o/nut-upsd@sha256:1585dffde704770400fa8237d3ed0bc2630d9483653e18fb000c6ab1d55b495d
+```
+
+Cette référence épingle le contenu de l'image. Le périphérique USB est transmis directement au conteneur avec les permissions rw ; remplacez les numéros de bus et de périphérique par ceux de votre installation. Le reste du modèle Compose doit encore être comparé à la configuration réellement déployée. Consultez sa documentation pour le démarrage, les permissions USB et le montage de configuration. Toutes les images ne fonctionnent pas de la même façon.
 
 Remplacez les champs à remplir dans compose.yaml et upsd.users. Générez deux mots de passe robustes et différents. Limitez la lecture de upsd.users au compte de service nécessaire. Si l'image exige un montage en écriture, étudiez ses besoins avant de modifier les droits. Évitez le mode privilégié si un accès USB restreint suffit.
 
