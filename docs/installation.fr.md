@@ -89,7 +89,7 @@ Le script testé demande shutdown.return uniquement si OB est présent et OL abs
 
 Dans la configuration UPS supportée par TrueNAS, indiquez comme commande d'arrêt le chemin absolu du script suivi de --shutdown. Si votre version ne propose pas ce réglage, consultez la documentation de son API plutôt que de modifier les fichiers NUT générés. Vérifiez le paramètre BIOS de retour secteur (Power On dans mon cas).
 
-Le script RTC facultatif programme un réveil à 600 secondes et utilise un marqueur destiné à éviter les réveils en boucle. Le script de réarmement publié ici est un modèle reconstitué, pas le fichier original testé. Testez le RTC séparément, notamment au retour secteur et en cas de démarrage sur batterie. N'activez le wrapper qu'après avoir configuré et vérifié une tâche périodique root de réarmement via l'interface TrueNAS. Ne déployez pas ce modèle en production sans recette ; la désactivation d'une alarme RTC peut interférer avec d'autres réveils programmés.
+Le script RTC facultatif programme un réveil à 600 secondes et utilise un marqueur destiné à éviter les réveils en boucle. Le script de réarmement reprend le fichier original testé, avec des chemins anonymisés et une protection supplémentaire contre les champs non renseignés. Testez le RTC séparément, notamment au retour secteur et en cas de démarrage sur batterie. N'activez le wrapper qu'après avoir configuré et vérifié une tâche périodique root de réarmement via l'interface TrueNAS. Ne déployez pas ce modèle en production sans recette ; la désactivation d'une alarme RTC peut interférer avec d'autres réveils programmés.
 
 ## 7. Tester progressivement
 
