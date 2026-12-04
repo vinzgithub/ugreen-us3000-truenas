@@ -89,7 +89,7 @@ The tested shutdown hook requests shutdown.return only when OB is present and OL
 
 Use the supported TrueNAS UPS configuration to set the shutdown command to your absolute path followed by --shutdown. If your version does not expose that setting, consult its API documentation instead of editing generated NUT files. Check the BIOS power-loss setting (Power On on my NAS).
 
-The optional RTC wrapper schedules a wake-up after 600 seconds, with a marker intended to prevent repeated wake-ups. The recovery script in this repository is a reconstructed example, not the original tested file. Test RTC behavior separately, including mains return and boot while on battery. Only enable the wrapper once a periodic root recovery job has been configured through the supported TrueNAS task UI and verified. Do not use the example on a production NAS without testing; disabling an RTC alarm can interfere with other scheduled wake-ups.
+The optional RTC wrapper schedules a wake-up after 600 seconds, with a marker intended to prevent repeated wake-ups. The recovery script is based on the original tested file, with anonymized paths and an additional placeholder guard. Test RTC behavior separately, including mains return and boot while on battery. Only enable the wrapper once a periodic root recovery job has been configured through the supported TrueNAS task UI and verified. Do not use the example on a production NAS without testing; disabling an RTC alarm can interfere with other scheduled wake-ups.
 
 ## 7. Validate one step at a time
 
