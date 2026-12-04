@@ -1,29 +1,43 @@
 #!/bin/sh
-# Optional RTC wrapper adapted from tested logic. Requires recovery job.
+
+# Replace both placeholders before use / Remplacer les deux champs avant utilisation.
 DIR='/mnt/<POOL>/<PRIVATE_DATASET>/control'
 MARKER="$DIR/rtc-pending"
 TAG=ugreen-ups-rtc
-case "$DIR" in *'<'*|*'>'*) exit 1;; esac
+
+case "$DIR" in *'<'*|*'>'*) echo "Fill in DIR first / Renseigner DIR" >&2; exit 1;; esac
+
 case "${1:-}" in
-  --check) rtcwake -m show; exec "$DIR/shutdown.sh" --check ;;
-  --shutdown) ;;
-  *) exit 1 ;;
+    --check)
+        /usr/sbin/rtcwake -m show
+        "$DIR/shutdown.sh" --check
+        exit $?
+        ;;
+    --shutdown)
+        ;;
+    *)
+        exit 1
+        ;;
 esac
+
 exec 9>/run/lock/ugreen-ups-rtc.lock
-if ! flock -w 10 9; then
-  logger -t "$TAG" "Lock unavailable - proceeding with shutdown"
-  exec "$DIR/shutdown.sh" --shutdown
+if ! /usr/bin/flock -w 10 9; then
+    /usr/bin/logger -t "$TAG" "Lock unavailable - proceeding with normal shutdown"
+    exec "$DIR/shutdown.sh" --shutdown
 fi
+
 if [ ! -e "$MARKER" ]; then
-  if cat /proc/sys/kernel/random/boot_id > "$MARKER"; then
-    if rtcwake -m no -s 600; then
-      logger -t "$TAG" "RTC recovery scheduled in 600 seconds"
-    else
-      rm -f "$MARKER"
-      logger -t "$TAG" "RTC scheduling failed"
+    if cat /proc/sys/kernel/random/boot_id > "$MARKER"; then
+        if /usr/sbin/rtcwake -m no -s 600; then
+            /usr/bin/logger -t "$TAG" "RTC recovery scheduled in 600 seconds"
+        else
+            rm -f "$MARKER"
+            /usr/bin/logger -t "$TAG" "RTC scheduling failed"
+        fi
     fi
-  fi
 else
-  rtcwake -m disable || logger -t "$TAG" "RTC cancellation failed"
+    /usr/sbin/rtcwake -m disable || /usr/bin/logger -t "$TAG" "RTC cancellation failed"
+    /usr/bin/logger -t "$TAG" "RTC already armed previously - no repeat wakeup"
 fi
+
 exec "$DIR/shutdown.sh" --shutdown
