@@ -35,12 +35,13 @@ J'ai retenu une temporisation de 30 minutes de fonctionnement continu sur batter
 
 ## À lire avant installation
 
-Il s'agit d'une solution communautaire indépendante. Les réglages du pilote et les observations proviennent de mon installation. Les trois scripts reprennent les fichiers originaux testés, avec des chemins anonymisés et une protection supplémentaire contre les champs non renseignés. Le modèle Compose reste à vérifier et à adapter. Les délais électriques exacts, l'origine du redémarrage et les coupures successives restent à vérifier. Aucune adresse de réseau personnel ni aucun secret réel n'est publié.
+Il s'agit d'une solution communautaire indépendante. Les réglages du pilote et les observations proviennent de mon installation. Les trois scripts reprennent les fichiers originaux testés, avec des chemins anonymisés et une protection supplémentaire contre les champs non renseignés. Le modèle Compose reprend les paramètres inspectés du conteneur, notamment l'image épinglée et l'accès USB restreint ; les variables d'environnement n'ont pas été auditées et le déploiement sur un NAS vierge n'a pas été testé. Les délais électriques exacts, l'origine du redémarrage et les coupures successives restent à vérifier. Aucune adresse de réseau personnel ni aucun secret réel n'est publié.
 
 ## Remerciements
 
 Merci au support UGREEN, aux développeurs de Network UPS Tools et à la communauté TrueNAS.
 
+- [J-u-n-o/nut-upsd — projet de l'image Docker](https://github.com/J-u-n-o/nut-upsd)
 - [Network UPS Tools](https://networkupstools.org/)
 - [Documentation TrueNAS](https://www.truenas.com/docs/)
 
