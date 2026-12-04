@@ -1,0 +1,12 @@
+# Tested on UGREEN US3000 with NUT 2.8.5
+[us3000ups]
+    driver = usbhid-ups
+    port = auto
+    vendorid = 2b89
+    productid = ffff
+    subdriver = Arduino
+    pollonly
+    offdelay = 180
+    ondelay = 240
+    ignorelb
+    override.battery.charge.low = 35
